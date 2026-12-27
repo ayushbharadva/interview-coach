@@ -34,6 +34,7 @@ How to write the notes:
 
 ## Rules for the graph
 - A node is a plain function: it gets the state, and returns only what it changed.
+- Write state names carefully. LangGraph ignores an unknown name without an error.
 - The code decides where to go next, never the AI. The AI only grades and writes.
 
 ## Secrets
@@ -45,3 +46,4 @@ How to write the notes:
 
 ## Commands
 - `uv sync`: install the packages
+- `uv run python -m lessons.step1_graph RAG Python`: step 1, free, needs no key

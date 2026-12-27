@@ -17,6 +17,23 @@ flowchart TD
     combine -->|all topics done| report[Final report]
 ```
 
+## What works today
+
+The first two boxes: it picks a topic and asks a question. No AI yet, so you need no key:
+
+```bash
+uv sync
+uv run python -m lessons.step1_graph RAG Python
+```
+
+You need [uv](https://docs.astral.sh/uv/). The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
+
+| Path | What is in it |
+|---|---|
+| `app/graph.py` | The interview: its state, nodes and edges |
+| `app/questions.py` | The topics and the first questions |
+| `lessons/` | One small script per step, to run and play with |
+
 ## Why LangGraph?
 
 - The code decides when to ask a follow-up and when to stop, not the AI.
