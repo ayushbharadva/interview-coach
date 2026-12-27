@@ -1,12 +1,14 @@
 """The interview as a graph: a state, nodes that change it, and edges that say what runs next."""
 
+import operator
 import random
-from typing import TypedDict
+from typing import Annotated, TypedDict
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.grading import ASPECTS, make_grader
 from app.questions import QUESTIONS
 
 
@@ -17,6 +19,11 @@ class Interview(TypedDict, total=False):
     topic: str
     question: str
     answer: str
+    # Three graders write here at the same time. operator.or_ is the reducer: it joins their
+    # dicts (a | b). Without it, LangGraph would not know whose value to keep
+    grades: Annotated[dict[str, dict], operator.or_]
+    score: float
+    tip: str
 
 
 # --- Nodes: plain functions. Each one returns only what it changed ---
@@ -40,16 +47,34 @@ def wait_for_answer(state: Interview) -> Interview:
     return {"answer": interrupt(state["question"])}
 
 
+def combine(state: Interview) -> Interview:
+    """Runs once, when all three graders are done. Plain Python, no AI."""
+    grades = [state["grades"][aspect] for aspect in ASPECTS]
+    weakest = min(grades, key=lambda grade: grade["score"])
+    return {
+        "score": round(sum(grade["score"] for grade in grades) / len(grades), 1),
+        "tip": weakest["tip"],
+    }
+
+
 # --- Edges: what runs after what ---
 
 builder = StateGraph(Interview)
 builder.add_node(pick_topic)
 builder.add_node(ask)
 builder.add_node(wait_for_answer)
+builder.add_node(combine)
+graders = [f"grade_{aspect}" for aspect in ASPECTS]
+for name, aspect in zip(graders, ASPECTS):
+    builder.add_node(name, make_grader(aspect))
+
 builder.add_edge(START, "pick_topic")
 builder.add_edge("pick_topic", "ask")
 builder.add_edge("ask", "wait_for_answer")
-builder.add_edge("wait_for_answer", END)
+for name in graders:
+    builder.add_edge("wait_for_answer", name)  # three edges from one node = all three run at once
+builder.add_edge(graders, "combine")  # a list = wait until all of them are done
+builder.add_edge("combine", END)
 
 # The checkpointer saves the state after each step. Without it, a paused interview can't continue
 interview_graph = builder.compile(checkpointer=InMemorySaver())

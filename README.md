@@ -19,18 +19,27 @@ flowchart TD
 
 ## What works today
 
-The first three boxes: it picks a topic, asks a question, pauses, and continues with your answer. No AI yet, so you need no key:
+It picks a topic, asks a question, pauses, and continues with your answer. Then three AI graders score the answer at the same time. Follow-ups and the final report come next.
+
+You need [uv](https://docs.astral.sh/uv/). The first part is free and needs no key:
 
 ```bash
 uv sync
 uv run python -m lessons.step2_wait RAG
 ```
 
-You need [uv](https://docs.astral.sh/uv/). The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
+For the grading, get a free key from [Groq](https://console.groq.com). Copy `env.example` to `.env`, fill in the key, and run:
+
+```bash
+uv run --env-file .env python -m lessons.step3_grade RAG
+```
+
+The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
 
 | Path | What is in it |
 |---|---|
 | `app/graph.py` | The interview: its state, nodes and edges |
+| `app/grading.py` | The three graders |
 | `app/questions.py` | The topics and the first questions |
 | `lessons/` | One small script per step, to run and play with |
 

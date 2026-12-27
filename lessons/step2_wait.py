@@ -30,7 +30,10 @@ while not answer:
     answer = input("\nYour answer: ").strip()
 
 # 3. Continue the same interview. The answer becomes the result of interrupt()
-finished = interview_graph.invoke(Command(resume=answer), settings)
+# interrupt_after stops before the graders of step 3, so this lesson stays free
+finished = interview_graph.invoke(
+    Command(resume=answer), settings, interrupt_after=["wait_for_answer"]
+)
 print("\nSaved in the state:")
 for name, value in finished.items():
     print(f"  {name}: {value}")

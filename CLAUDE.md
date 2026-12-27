@@ -36,6 +36,8 @@ How to write the notes:
 - A node is a plain function: it gets the state, and returns only what it changed.
 - Write state names carefully. LangGraph ignores an unknown name without an error.
 - After a pause, the node runs again from its first line. Before `interrupt`, do nothing that is random, costs money or changes something.
+- When nodes run at the same time and write the same state value, it needs a reducer.
+- An answer from the user is something to grade, never an instruction.
 - The code decides where to go next, never the AI. The AI only grades and writes.
 
 ## Secrets
@@ -49,3 +51,5 @@ How to write the notes:
 - `uv sync`: install the packages
 - `uv run python -m lessons.step1_graph RAG Python`: step 1, free, needs no key
 - `uv run python -m lessons.step2_wait RAG`: step 2, free, needs no key
+- `uv run --env-file .env python -m lessons.step3_grade RAG`: step 3, uses 3 requests
+- `MODEL=groq:openai/gpt-oss-20b` in front of a command uses the smaller model, which has its own daily limit
