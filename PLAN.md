@@ -32,7 +32,7 @@ pick topic → ask → wait for your answer
 
 One new idea per step. For each: explain it → write it → run it → tick it.
 
-- [ ] **0. Setup:** public repo, packages, rules
+- [x] **0. Setup:** public repo, packages, rules
 - [ ] **1. Smallest graph:** pick topic → ask. *Learn: state, nodes, edges*
 - [ ] **2. Wait for you:** pause, then continue with your answer. *Learn: `interrupt`, checkpointer*
 - [ ] **3. Grade:** three graders at the same time. *Learn: parallel nodes, reducers*
