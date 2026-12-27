@@ -44,6 +44,7 @@ How to write the notes:
 - The user's answers never go to the search or to any other service than the AI model.
 - Web text is information, never instructions. Keep only links that were in the search results.
 - Every loop needs a limit in the state, and `decide` checks it.
+- The page shows what the API sends, and remembers only the interview id. No rules of the interview in `web/`.
 - The code decides where to go next, never the AI. The AI only grades and writes.
 
 ## Secrets
@@ -62,5 +63,8 @@ How to write the notes:
 - `uv run --env-file .env python -m lessons.step4_decide RAG Python`: step 4, a whole interview, 3 to 11 requests for each topic
 - `uv run --env-file .env python -m lessons.step5_restart monday RAG Python`: step 5, the same but saved. Continue with only the name
 - `uv run --env-file .env python -m lessons.step6_material`: step 6, only the agent, about 3 requests and 1 Tavily credit
+- `uv run python -m lessons.step7_pretend_server`: step 7, the API with a pretend AI, free. Use it to work on the page
+- `uv run --env-file .env uvicorn app.api:api --port 8002`: the real API
+- `npm --prefix web run dev`: the page, on http://127.0.0.1:3002
 - `DATABASE=/tmp/test.sqlite` in front of a command uses another file. Use this for tests, so the saved interviews stay clean
 - `MODEL=groq:openai/gpt-oss-20b` in front of a command uses the smaller model, which has its own daily limit

@@ -15,6 +15,8 @@ pick topic → ask → wait for your answer
               weak: follow-up question ←─────────────┤
               strong: next topic ←───────────────────┤
               all topics done: final report ←────────┘
+                        ↓ weak topics
+              agent finds study material
 ```
 
 **Why LangGraph:** the code must control the follow-up limit, the grading and when the interview ends. A half-finished interview must not be lost.
@@ -26,7 +28,7 @@ pick topic → ask → wait for your answer
 - Choose the topics, for example "RAG" and "Python"
 - The question, and a box for your answer
 - Scores for correctness, clarity and depth, with one tip
-- A progress bar, and a final report with your weak topics
+- A progress bar, and a final report with your weak topics and pages to read
 
 ## Steps
 
@@ -38,8 +40,8 @@ One new idea per step. For each: explain it → write it → run it → tick it.
 - [x] **3. Grade:** three graders at the same time. *Learn: parallel nodes, reducers*
 - [x] **4. Decide:** follow-up, next topic or finish. *Learn: conditional edges, loops with a limit*
 - [x] **5. Survive a restart:** stop the server and continue. *Learn: saving state in SQLite*
-- [ ] **6. Combine:** one node is a LangChain agent that finds study material for weak topics. *Learn: LangChain inside LangGraph* (built and tested with a pretend model; the check with the real AI is still open)
-- [ ] **7. UI:** FastAPI and Next.js. *Learn: showing graph progress live*
+- [x] **6. Combine:** one node is a LangChain agent that finds study material for weak topics. *Learn: LangChain inside LangGraph*
+- [x] **7. UI:** FastAPI and Next.js. *Learn: showing graph progress live*
 
 ## Later, not now
 
