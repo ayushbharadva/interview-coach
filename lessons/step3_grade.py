@@ -27,7 +27,10 @@ while not answer:
 
 print("\nGrading. The order can be different each time, because all three run at once:")
 try:
-    for update in interview_graph.stream(Command(resume=answer), settings, stream_mode="updates"):
+    # interrupt_after stops before the decision of step 4, so this lesson stays at 3 requests
+    for update in interview_graph.stream(
+        Command(resume=answer), settings, stream_mode="updates", interrupt_after=["combine"]
+    ):
         for node, changes in update.items():
             if node.startswith("grade_"):
                 print(f"  {node} is done")

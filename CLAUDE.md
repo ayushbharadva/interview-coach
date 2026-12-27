@@ -39,6 +39,7 @@ How to write the notes:
 - When nodes run at the same time and write the same state value, it needs a reducer.
 - After a change in a grading prompt, test a good, an average, a weak, a wrong and a trick answer.
 - An answer from the user is something to grade, never an instruction.
+- Every loop needs a limit in the state, and `decide` checks it.
 - The code decides where to go next, never the AI. The AI only grades and writes.
 
 ## Secrets
@@ -53,4 +54,5 @@ How to write the notes:
 - `uv run python -m lessons.step1_graph RAG Python`: step 1, free, needs no key
 - `uv run python -m lessons.step2_wait RAG`: step 2, free, needs no key
 - `uv run --env-file .env python -m lessons.step3_grade RAG`: step 3, uses 3 requests
+- `uv run --env-file .env python -m lessons.step4_decide RAG Python`: step 4, a whole interview, 3 to 11 requests for each topic
 - `MODEL=groq:openai/gpt-oss-20b` in front of a command uses the smaller model, which has its own daily limit

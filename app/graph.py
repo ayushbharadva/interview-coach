@@ -2,14 +2,18 @@
 
 import operator
 import random
-from typing import Annotated, TypedDict
+from typing import Annotated, Literal, TypedDict
 
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.follow_up import follow_up
 from app.grading import ASPECTS, make_grader
 from app.questions import QUESTIONS
+
+GOOD_SCORE = 3.5  # from here an answer is strong enough
+MAX_FOLLOW_UPS = 2  # for each topic. This limit ends the loop
 
 
 class Interview(TypedDict, total=False):
@@ -24,6 +28,9 @@ class Interview(TypedDict, total=False):
     grades: Annotated[dict[str, dict], operator.or_]
     score: float
     tip: str
+    follow_ups: int  # how many we asked about this topic
+    history: Annotated[list[dict], operator.add]  # every answer. This reducer adds to the list
+    report: dict
 
 
 # --- Nodes: plain functions. Each one returns only what it changed ---
@@ -31,7 +38,7 @@ class Interview(TypedDict, total=False):
 
 def pick_topic(state: Interview) -> Interview:
     first, *rest = state["topics_left"]
-    return {"topic": first, "topics_left": rest}
+    return {"topic": first, "topics_left": rest, "follow_ups": 0}
 
 
 def ask(state: Interview) -> Interview:
@@ -54,10 +61,32 @@ def combine(state: Interview) -> Interview:
     average = sum(grade["score"] for grade in grades) / len(grades)
     # A wrong answer must not pass because it sounds good
     limit = state["grades"]["correctness"]["score"] + 1.0
+    score = round(min(average, limit), 1)
+    turn = {name: state[name] for name in ("topic", "question", "answer")}
     return {
-        "score": round(min(average, limit), 1),
+        "score": score,
         "tip": weakest["tip"],
+        "history": [turn | {"score": score, "tip": weakest["tip"]}],
     }
+
+
+def decide(state: Interview) -> Literal["follow_up", "pick_topic", "report"]:
+    """Not a node: it changes nothing. It only says which node runs next."""
+    if state["score"] < GOOD_SCORE and state["follow_ups"] < MAX_FOLLOW_UPS:
+        return "follow_up"
+    if state["topics_left"]:
+        return "pick_topic"
+    return "report"
+
+
+def report(state: Interview) -> Interview:
+    """The end: the average score for each topic, and which topics are weak."""
+    scores = {}
+    for turn in state["history"]:
+        scores.setdefault(turn["topic"], []).append(turn["score"])
+    averages = {topic: round(sum(all_) / len(all_), 1) for topic, all_ in scores.items()}
+    weak = [topic for topic, average in averages.items() if average < GOOD_SCORE]
+    return {"report": {"scores": averages, "weak_topics": weak}}
 
 
 # --- Edges: what runs after what ---
@@ -67,6 +96,8 @@ builder.add_node(pick_topic)
 builder.add_node(ask)
 builder.add_node(wait_for_answer)
 builder.add_node(combine)
+builder.add_node(follow_up)
+builder.add_node(report)
 graders = [f"grade_{aspect}" for aspect in ASPECTS]
 for name, aspect in zip(graders, ASPECTS):
     builder.add_node(name, make_grader(aspect))
@@ -77,7 +108,9 @@ builder.add_edge("ask", "wait_for_answer")
 for name in graders:
     builder.add_edge("wait_for_answer", name)  # three edges from one node = all three run at once
 builder.add_edge(graders, "combine")  # a list = wait until all of them are done
-builder.add_edge("combine", END)
+builder.add_conditional_edges("combine", decide)  # decide returns the name of the next node
+builder.add_edge("follow_up", "wait_for_answer")  # back up: this makes the loop
+builder.add_edge("report", END)
 
 # The checkpointer saves the state after each step. Without it, a paused interview can't continue
 interview_graph = builder.compile(checkpointer=InMemorySaver())
