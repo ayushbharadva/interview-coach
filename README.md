@@ -73,11 +73,3 @@ The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
 | `app/api.py` | The API for the page. It sends every step live |
 | `web/` | The page, in Next.js |
 | `lessons/` | One small script per step, to run and play with |
-
-## Why LangGraph?
-
-- The code decides when to ask a follow-up and when to stop, not the AI.
-- The interview waits for you, for a minute or for a day.
-- A half-finished interview is not lost when the program restarts.
-
-For a flow without waits and loops, LangChain alone is enough. I built that first: [company-researcher](https://github.com/ayushbharadva/company-researcher).
