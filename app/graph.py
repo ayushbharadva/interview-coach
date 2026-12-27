@@ -71,7 +71,7 @@ def combine(state: Interview) -> Interview:
     return {
         "score": score,
         "tip": weakest["tip"],
-        "history": [turn | {"score": score, "tip": weakest["tip"]}],
+        "history": [turn | {"score": score, "tip": weakest["tip"], "grades": state["grades"]}],
     }
 
 
