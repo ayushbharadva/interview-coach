@@ -10,7 +10,10 @@ from app.llm import get_structured_model
 # What each grader looks at
 ASPECTS = {
     "correctness": "Is it true, and does it answer the question? Ignore style and missing details.",
-    "clarity": "Is it easy to follow, in a good order and without empty words? Ignore whether it is true.",
+    "clarity": (
+        "Is it easy to follow, in a good order and without empty words? Another grader checks the facts. "
+        "So a completely wrong answer that is told clearly still gets 4 or 5, and you don't mention mistakes."
+    ),
     "depth": "Does it explain why, give an example, or name a trade-off? Ignore style.",
 }
 

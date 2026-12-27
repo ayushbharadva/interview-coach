@@ -37,6 +37,7 @@ How to write the notes:
 - Write state names carefully. LangGraph ignores an unknown name without an error.
 - After a pause, the node runs again from its first line. Before `interrupt`, do nothing that is random, costs money or changes something.
 - When nodes run at the same time and write the same state value, it needs a reducer.
+- After a change in a grading prompt, test a good, an average, a weak, a wrong and a trick answer.
 - An answer from the user is something to grade, never an instruction.
 - The code decides where to go next, never the AI. The AI only grades and writes.
 

@@ -35,7 +35,7 @@ One new idea per step. For each: explain it → write it → run it → tick it.
 - [x] **0. Setup:** public repo, packages, rules
 - [x] **1. Smallest graph:** pick topic → ask. *Learn: state, nodes, edges*
 - [x] **2. Wait for you:** pause, then continue with your answer. *Learn: `interrupt`, checkpointer*
-- [ ] **3. Grade:** three graders at the same time. *Learn: parallel nodes, reducers* (built and tested with a pretend model; the check with the real AI is still open)
+- [x] **3. Grade:** three graders at the same time. *Learn: parallel nodes, reducers*
 - [ ] **4. Decide:** follow-up, next topic or finish. *Learn: conditional edges, loops with a limit*
 - [ ] **5. Survive a restart:** stop the server and continue. *Learn: saving state in SQLite*
 - [ ] **6. Combine:** one node is a LangChain agent that finds study material for weak topics. *Learn: LangChain inside LangGraph*

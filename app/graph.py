@@ -51,8 +51,11 @@ def combine(state: Interview) -> Interview:
     """Runs once, when all three graders are done. Plain Python, no AI."""
     grades = [state["grades"][aspect] for aspect in ASPECTS]
     weakest = min(grades, key=lambda grade: grade["score"])
+    average = sum(grade["score"] for grade in grades) / len(grades)
+    # A wrong answer must not pass because it sounds good
+    limit = state["grades"]["correctness"]["score"] + 1.0
     return {
-        "score": round(sum(grade["score"] for grade in grades) / len(grades), 1),
+        "score": round(min(average, limit), 1),
         "tip": weakest["tip"],
     }
 
