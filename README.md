@@ -15,11 +15,12 @@ flowchart TD
     combine -->|weak| follow[Follow-up question] --> wait
     combine -->|strong| pick
     combine -->|all topics done| report[Final report]
+    report -->|weak topics| agent[Agent finds study material]
 ```
 
 ## What works today
 
-It picks a topic, asks a question, pauses, and continues with your answer. Then three AI graders score the answer at the same time. A weak answer gets up to two follow-up questions, a strong one moves on, and at the end you get a report. You can stop at any time and continue later, even after a restart. It runs in the terminal. Study material and a web page come next.
+It picks a topic, asks a question, pauses, and continues with your answer. Then three AI graders score the answer at the same time. A weak answer gets up to two follow-up questions, a strong one moves on, and at the end you get a report. You can stop at any time and continue later, even after a restart. For weak topics, a small LangChain agent searches the web for study material. It runs in the terminal. A web page comes next.
 
 You need [uv](https://docs.astral.sh/uv/). The first part is free and needs no key:
 
@@ -28,7 +29,7 @@ uv sync
 uv run python -m lessons.step2_wait RAG
 ```
 
-For a whole interview, get a free key from [Groq](https://console.groq.com). Copy `env.example` to `.env`, fill in the key, and run:
+For a whole interview, get free keys from [Groq](https://console.groq.com) (the AI) and [Tavily](https://tavily.com) (the web search). Copy `env.example` to `.env`, fill in the keys, and run:
 
 ```bash
 uv run --env-file .env python -m lessons.step5_restart monday RAG Python
@@ -40,7 +41,7 @@ uv run --env-file .env python -m lessons.step5_restart monday RAG Python
 uv run --env-file .env python -m lessons.step5_restart monday
 ```
 
-Your answers are saved on your computer in `interviews.sqlite`.
+Your answers are saved on your computer in `interviews.sqlite`. They are sent to Groq for grading, but not to the web search.
 
 The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
 
@@ -49,6 +50,7 @@ The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
 | `app/graph.py` | The interview: its state, nodes and edges |
 | `app/grading.py` | The three graders |
 | `app/follow_up.py` | Writes a follow-up question |
+| `app/material.py` | The agent that finds study material |
 | `app/questions.py` | The topics and the first questions |
 | `lessons/` | One small script per step, to run and play with |
 

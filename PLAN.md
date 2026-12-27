@@ -38,7 +38,7 @@ One new idea per step. For each: explain it → write it → run it → tick it.
 - [x] **3. Grade:** three graders at the same time. *Learn: parallel nodes, reducers*
 - [x] **4. Decide:** follow-up, next topic or finish. *Learn: conditional edges, loops with a limit*
 - [x] **5. Survive a restart:** stop the server and continue. *Learn: saving state in SQLite*
-- [ ] **6. Combine:** one node is a LangChain agent that finds study material for weak topics. *Learn: LangChain inside LangGraph*
+- [ ] **6. Combine:** one node is a LangChain agent that finds study material for weak topics. *Learn: LangChain inside LangGraph* (built and tested with a pretend model; the check with the real AI is still open)
 - [ ] **7. UI:** FastAPI and Next.js. *Learn: showing graph progress live*
 
 ## Later, not now

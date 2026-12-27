@@ -13,6 +13,7 @@ from langgraph.types import interrupt
 
 from app.follow_up import follow_up
 from app.grading import ASPECTS, make_grader
+from app.material import find_material
 from app.questions import QUESTIONS
 
 GOOD_SCORE = 3.5  # from here an answer is strong enough
@@ -34,6 +35,7 @@ class Interview(TypedDict, total=False):
     follow_ups: int  # how many we asked about this topic
     history: Annotated[list[dict], operator.add]  # every answer. This reducer adds to the list
     report: dict
+    material: list[dict]  # what to read for the weak topics
 
 
 # --- Nodes: plain functions. Each one returns only what it changed ---
@@ -92,6 +94,10 @@ def report(state: Interview) -> Interview:
     return {"report": {"scores": averages, "weak_topics": weak}}
 
 
+def needs_material(state: Interview) -> Literal["find_material", "__end__"]:
+    return "find_material" if state["report"]["weak_topics"] else END
+
+
 # --- Edges: what runs after what ---
 
 builder = StateGraph(Interview)
@@ -101,6 +107,7 @@ builder.add_node(wait_for_answer)
 builder.add_node(combine)
 builder.add_node(follow_up)
 builder.add_node(report)
+builder.add_node(find_material)
 graders = [f"grade_{aspect}" for aspect in ASPECTS]
 for name, aspect in zip(graders, ASPECTS):
     builder.add_node(name, make_grader(aspect))
@@ -113,7 +120,8 @@ for name in graders:
 builder.add_edge(graders, "combine")  # a list = wait until all of them are done
 builder.add_conditional_edges("combine", decide)  # decide returns the name of the next node
 builder.add_edge("follow_up", "wait_for_answer")  # back up: this makes the loop
-builder.add_edge("report", END)
+builder.add_conditional_edges("report", needs_material)
+builder.add_edge("find_material", END)
 
 # The checkpointer saves the state after each step, here in a file. So an interview survives a restart
 DATABASE = os.getenv("DATABASE", str(Path(__file__).parent.parent / "interviews.sqlite"))

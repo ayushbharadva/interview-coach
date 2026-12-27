@@ -21,10 +21,10 @@ if saved:
     print(f'Continuing "{name}". Answers so far: {len(saved.get("history", []))}')
     if topics:
         print("The topics you typed are ignored. For a new interview, use a new name.")
-    play(interview_graph, settings, None)
+    play(interview_graph, settings, None, material=True)
 elif topics:
     check_topics(topics)
     print(f'Starting "{name}". Stop at any time with Ctrl+C, and continue with the same name.')
-    play(interview_graph, settings, {"topics_left": topics})
+    play(interview_graph, settings, {"topics_left": topics}, material=True)
 else:
     sys.exit(f'There is no interview "{name}" yet. Add topics to start one: {name} RAG Python')
