@@ -1,10 +1,13 @@
 """The interview as a graph: a state, nodes that change it, and edges that say what runs next."""
 
 import operator
+import os
 import random
+import sqlite3
+from pathlib import Path
 from typing import Annotated, Literal, TypedDict
 
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
@@ -112,8 +115,11 @@ builder.add_conditional_edges("combine", decide)  # decide returns the name of t
 builder.add_edge("follow_up", "wait_for_answer")  # back up: this makes the loop
 builder.add_edge("report", END)
 
-# The checkpointer saves the state after each step. Without it, a paused interview can't continue
-interview_graph = builder.compile(checkpointer=InMemorySaver())
+# The checkpointer saves the state after each step, here in a file. So an interview survives a restart
+DATABASE = os.getenv("DATABASE", str(Path(__file__).parent.parent / "interviews.sqlite"))
+# check_same_thread=False: the graders run in other threads. SqliteSaver lets only one write at a time
+connection = sqlite3.connect(DATABASE, check_same_thread=False)
+interview_graph = builder.compile(checkpointer=SqliteSaver(connection))
 
 
 def interview_settings(interview_id: str) -> dict:

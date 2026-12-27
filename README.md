@@ -19,7 +19,7 @@ flowchart TD
 
 ## What works today
 
-It picks a topic, asks a question, pauses, and continues with your answer. Then three AI graders score the answer at the same time. A weak answer gets up to two follow-up questions, a strong one moves on, and at the end you get a report. It runs in the terminal. Saving, study material and a web page come next.
+It picks a topic, asks a question, pauses, and continues with your answer. Then three AI graders score the answer at the same time. A weak answer gets up to two follow-up questions, a strong one moves on, and at the end you get a report. You can stop at any time and continue later, even after a restart. It runs in the terminal. Study material and a web page come next.
 
 You need [uv](https://docs.astral.sh/uv/). The first part is free and needs no key:
 
@@ -31,8 +31,16 @@ uv run python -m lessons.step2_wait RAG
 For a whole interview, get a free key from [Groq](https://console.groq.com). Copy `env.example` to `.env`, fill in the key, and run:
 
 ```bash
-uv run --env-file .env python -m lessons.step4_decide RAG Python
+uv run --env-file .env python -m lessons.step5_restart monday RAG Python
 ```
+
+`monday` is the name of your interview. To continue it later, run the same command with only the name:
+
+```bash
+uv run --env-file .env python -m lessons.step5_restart monday
+```
+
+Your answers are saved on your computer in `interviews.sqlite`.
 
 The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
 

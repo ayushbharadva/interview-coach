@@ -8,8 +8,12 @@ Run: uv run python -m lessons.step1_graph RAG Python
 
 import sys
 
-from app.graph import interview_graph, interview_settings
+from langgraph.checkpoint.memory import InMemorySaver
+
+from app.graph import builder, interview_settings
 from app.questions import QUESTIONS
+
+interview_graph = builder.compile(checkpointer=InMemorySaver())  # lessons 1 to 4 save nothing
 
 topics = sys.argv[1:] or ["RAG", "Python"]
 unknown = [topic for topic in topics if topic not in QUESTIONS]

@@ -7,10 +7,13 @@ Run: uv run --env-file .env python -m lessons.step3_grade RAG
 import sys
 
 import groq
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from app.graph import interview_graph, interview_settings
+from app.graph import builder, interview_settings
 from app.questions import QUESTIONS
+
+interview_graph = builder.compile(checkpointer=InMemorySaver())  # lessons 1 to 4 save nothing
 
 topics = sys.argv[1:] or ["RAG"]
 unknown = [topic for topic in topics if topic not in QUESTIONS]
