@@ -54,6 +54,8 @@ export default function Page() {
   function onLive(live: Live) {
     if (live.type === "search") return setSearches((before) => [...before, live.query]);
     if (live.changes.grades) setGrades((before) => ({ ...before, ...live.changes.grades }));
+    const graded = live.changes.history; // only the newest answer
+    if (graded) setInterview((before) => before && { ...before, history: [...before.history, ...graded] });
     if (live.changes.report) setReport(live.changes.report);
   }
 

@@ -25,7 +25,7 @@ flowchart TD
 - At the end you get a report. For weak topics, a small LangChain agent searches the web for study material.
 - You can close the page, or restart the server, and continue later.
 
-![The report after an interview](screenshot.jpg)
+![The report after a weak interview, with pages to read](screenshot.jpg)
 
 ## Try it for free
 

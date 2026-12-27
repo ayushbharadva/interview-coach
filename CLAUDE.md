@@ -53,7 +53,7 @@ How to write the notes:
 ## Spend little
 - Tavily: 1,000 credits a month, shared with company-researcher. A search costs 1. Never raise `MAX_SEARCHES` without asking.
 - Groq is free, with 100 requests a day and 10 a minute for `gpt-oss-120b`. The company-researcher project uses the same limit.
-- Test our own code with a pretend model. Use the real one only to check the AI's behaviour.
+- Test our own code with a pretend model. Use the real one only to check the AI's behaviour. After a change in `app/material.py`, do one real run: a pretend model does not make real mistakes.
 
 ## Commands
 - `uv sync`: install the packages

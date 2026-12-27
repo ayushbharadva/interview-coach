@@ -32,7 +32,7 @@ export type Interview = {
 
 // What the graph sends while it works. We use only the parts that the page shows
 export type Live =
-  | { type: "step"; node: string; changes: { grades?: Grades; score?: number; report?: Report } }
+  | { type: "step"; node: string; changes: { grades?: Grades; history?: Turn[]; report?: Report } }
   | { type: "search"; query: string };
 
 const OFFLINE = "The server did not answer. Is the Python API running?";

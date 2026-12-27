@@ -2,8 +2,9 @@
 
 import re
 
+import groq
 from langchain.agents import create_agent
-from langchain.agents.middleware import ToolCallLimitMiddleware
+from langchain.agents.middleware import ModelRetryMiddleware, ToolCallLimitMiddleware
 from langchain.agents.structured_output import ToolStrategy
 from langchain.tools import tool
 from langchain_tavily import TavilySearch
@@ -41,7 +42,7 @@ def search_web(query: str) -> str:
 
 
 class Material(BaseModel):
-    topic: str = Field(description="The weak topic, written exactly as you got it")
+    topic: str = Field(description="Only the name of the weak topic, for example: Python")
     title: str
     url: str = Field(description="The full link, copied from the search results")
     why: str = Field(description="One short sentence: what the candidate learns there")
@@ -64,6 +65,16 @@ def same_link(link: str) -> str:
     return re.sub(r"^https?://(www\.)?", "", link.strip().lower()).rstrip("/")
 
 
+def badly_written(problem: Exception) -> bool:
+    """The model wrote broken JSON, and Groq refused it. A second try usually works."""
+    return isinstance(problem, groq.BadRequestError) and "tool_use_failed" in str(problem)
+
+
+def find_topic(text: str, weak: list[str]) -> str | None:
+    """The model sometimes writes "Agents: What is...?" and not "Agents"."""
+    return next((topic for topic in weak if text.strip().lower().startswith(topic.lower())), None)
+
+
 def find_material(state) -> dict:
     """Run the agent once for all weak topics, then check its links with plain Python."""
     weak = state["report"]["weak_topics"]
@@ -76,7 +87,10 @@ def find_material(state) -> dict:
         model=get_model(),
         tools=[search_web],
         system_prompt=PROMPT,
-        middleware=[ToolCallLimitMiddleware(tool_name="search_web", run_limit=MAX_SEARCHES)],
+        middleware=[
+            ToolCallLimitMiddleware(tool_name="search_web", run_limit=MAX_SEARCHES),
+            ModelRetryMiddleware(max_retries=2, retry_on=badly_written, on_failure="error"),
+        ],
         response_format=ToolStrategy(StudyPlan),
     )
     question = f"Weak topics: {', '.join(weak)}\n\nWhat went wrong:\n{tips}"
@@ -84,5 +98,9 @@ def find_material(state) -> dict:
 
     searched = " ".join(message.text for message in result["messages"] if message.type == "tool")
     seen = {same_link(link) for link in re.findall(r"^https?://\S+$", searched, re.MULTILINE)}
-    items = [item.model_dump() for item in result["structured_response"].items]
-    return {"material": [item for item in items if same_link(item["url"]) in seen and item["topic"] in weak]}
+    material = []
+    for item in result["structured_response"].items:
+        topic = find_topic(item.topic, weak)
+        if topic and same_link(item.url) in seen:
+            material.append(item.model_dump() | {"topic": topic})
+    return {"material": material}
