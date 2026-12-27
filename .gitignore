@@ -1,0 +1,12 @@
+# Secrets
+.env
+
+# My own notes, kept only on this computer
+docs/
+
+# Made by tools
+.venv/
+__pycache__/
+node_modules/
+.next/
+*.sqlite*
