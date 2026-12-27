@@ -3,7 +3,9 @@
 import random
 from typing import TypedDict
 
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 
 from app.questions import QUESTIONS
 
@@ -14,6 +16,7 @@ class Interview(TypedDict, total=False):
     topics_left: list[str]  # still to do, without the topic we talk about now
     topic: str
     question: str
+    answer: str
 
 
 # --- Nodes: plain functions. Each one returns only what it changed ---
@@ -28,13 +31,30 @@ def ask(state: Interview) -> Interview:
     return {"question": random.choice(QUESTIONS[state["topic"]])}
 
 
+def wait_for_answer(state: Interview) -> Interview:
+    """Pause here until the person answers.
+
+    After the pause, this node runs again from its first line. So it must not do anything else:
+    a random question picked here would be a different one the second time.
+    """
+    return {"answer": interrupt(state["question"])}
+
+
 # --- Edges: what runs after what ---
 
 builder = StateGraph(Interview)
 builder.add_node(pick_topic)
 builder.add_node(ask)
+builder.add_node(wait_for_answer)
 builder.add_edge(START, "pick_topic")
 builder.add_edge("pick_topic", "ask")
-builder.add_edge("ask", END)
+builder.add_edge("ask", "wait_for_answer")
+builder.add_edge("wait_for_answer", END)
 
-interview_graph = builder.compile()
+# The checkpointer saves the state after each step. Without it, a paused interview can't continue
+interview_graph = builder.compile(checkpointer=InMemorySaver())
+
+
+def interview_settings(interview_id: str) -> dict:
+    # "thread_id" is LangGraph's name for "which interview is this?"
+    return {"configurable": {"thread_id": interview_id}}

@@ -19,11 +19,11 @@ flowchart TD
 
 ## What works today
 
-The first two boxes: it picks a topic and asks a question. No AI yet, so you need no key:
+The first three boxes: it picks a topic, asks a question, pauses, and continues with your answer. No AI yet, so you need no key:
 
 ```bash
 uv sync
-uv run python -m lessons.step1_graph RAG Python
+uv run python -m lessons.step2_wait RAG
 ```
 
 You need [uv](https://docs.astral.sh/uv/). The topics are `Python`, `"LLM basics"`, `RAG` and `Agents`.
