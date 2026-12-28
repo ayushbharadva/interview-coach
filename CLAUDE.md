@@ -10,7 +10,7 @@ Steps and progress: `PLAN.md`. How everything works: `docs/`.
 - Update the note for the part that changed: how it works, why it is done this way, and what we learned.
 - Add an entry at the top of `docs/changes.md`: what changed, why, and what we learned.
 - For a new step, add a new numbered note and list it in `docs/README.md`. Update "What it does today" and "Where we are" there too.
-- Remove anything that is no longer true.
+- Remove anything that is no longer true. When the flow changes, also update the code tour.
 
 How to write the notes:
 - Only the important information, in simple and clear words. Explain a technical word in one line.
