@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Answers } from "@/components/Answers";
 import { Grading } from "@/components/Grading";
-import { Progress } from "@/components/Progress";
-import { Question } from "@/components/Question";
-import { ReportView } from "@/components/ReportView";
+import { AnswerBox, Question } from "@/components/Question";
+import { headline, ReportView } from "@/components/ReportView";
 import { Start } from "@/components/Start";
+import { Topics } from "@/components/Topics";
 import {
   continueInterview, getInterview, sendAnswer, startInterview,
   type Grades, type Interview, type Live, type Report,
@@ -88,40 +88,49 @@ export default function Page() {
   const shownReport = interview?.report ?? report;
   const working = busy || interview?.status === "working";
 
+  const serverIsOff = error !== "" && typeof window !== "undefined" && localStorage.getItem(SAVED) !== null;
+
   return (
     <main>
-      <header>
-        <p className="name">Interview Coach</p>
-        {interview && !working && <button className="quiet" onClick={startAgain}>New interview</button>}
-      </header>
-      {error && <p className="error" role="alert">{error}</p>}
+      {/* The stage: what you look at. Below it is what you do */}
+      <div className="stage" data-full={!interview}>
+        <header>
+          <p>Interview Coach</p>
+          {interview && !working && <button className="quiet" onClick={startAgain}>New interview</button>}
+        </header>
+        {error && <p className="error" role="alert">{error}</p>}
 
-      {!interview && !loading && !(error && localStorage.getItem(SAVED)) && (
-        <Start busy={busy} onStart={(topics) => run(() => startInterview(topics, onLive))} onError={setError} />
-      )}
+        {!interview && serverIsOff && <button onClick={() => location.reload()}>Try again</button>}
+        {!interview && !loading && !serverIsOff && (
+          <Start busy={busy} onStart={(topics) => run(() => startInterview(topics, onLive))} onError={setError} />
+        )}
+        {interview && shownReport && <h1>{headline(shownReport.weak_topics)}</h1>}
+        {interview && !shownReport && (
+          <>
+            <Topics interview={interview} />
+            <Question interview={interview} />
+          </>
+        )}
+      </div>
 
       {interview && (
-        <>
-          {!shownReport && <Progress interview={interview} />}
-          <div className="columns">
-            <div>
-              {shownReport ? (
-                <ReportView report={shownReport} good={interview.good_score} material={interview.material}
-                  searches={searches} working={working} />
-              ) : (
-                <>
-                  <Question interview={interview} draft={draft} setDraft={setDraft} busy={working}
-                    onSend={() => run(() => sendAnswer(interview.id, draft, onLive))} />
-                  {working && <Grading grades={grades} />}
-                </>
-              )}
-              {interview.status === "stopped" && !busy && (
-                <button onClick={() => run(() => continueInterview(interview.id, onLive))}>Continue</button>
-              )}
-            </div>
-            <Answers history={interview.history} />
+        <div className="below" data-answers={interview.history.length > 0}>
+          <div>
+            {shownReport && (
+              <ReportView report={shownReport} good={interview.good_score} material={interview.material}
+                searches={searches} working={working} />
+            )}
+            {!shownReport && interview.status !== "stopped" && (
+              <AnswerBox draft={draft} setDraft={setDraft} busy={working}
+                onSend={() => run(() => sendAnswer(interview.id, draft, onLive))} />
+            )}
+            {!shownReport && working && <Grading grades={grades} good={interview.good_score} />}
+            {interview.status === "stopped" && !busy && (
+              <button onClick={() => run(() => continueInterview(interview.id, onLive))}>Continue</button>
+            )}
           </div>
-        </>
+          <Answers history={interview.history} good={interview.good_score} />
+        </div>
       )}
     </main>
   );

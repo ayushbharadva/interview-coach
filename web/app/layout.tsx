@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Hanken_Grotesk } from "next/font/google";
+import { Archivo } from "next/font/google";
 import "./globals.css";
 
-const font = Hanken_Grotesk({ subsets: ["latin"], variable: "--font" });
+// One family in two widths: wide for the question, narrow for the numbers on the score cards
+const font = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font" });
 
 export const metadata: Metadata = {
   title: "Interview Coach",

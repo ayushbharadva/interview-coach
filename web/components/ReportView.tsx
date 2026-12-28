@@ -1,5 +1,5 @@
 import type { Interview, Report } from "@/lib/api";
-import { Score } from "./Score";
+import { ScoreCard } from "./ScoreCard";
 
 type Props = {
   report: Report;
@@ -9,20 +9,24 @@ type Props = {
   working: boolean;
 };
 
+export const headline = (weak: string[]) => (weak.length ? `Practise more: ${weak.join(", ")}` : "Every topic was strong");
+
 export function ReportView({ report, good, material, searches, working }: Props) {
-  const weak = report.weak_topics;
   return (
     <section className="report">
-      <h1>{weak.length ? `Practise more: ${weak.join(", ")}` : "Every topic was strong"}</h1>
-      <ul className="topics">
+      <h2>Your result</h2>
+      <ul className="results">
         {Object.entries(report.scores).map(([topic, score]) => (
-          <li key={topic}><span>{topic}</span><Score value={score} good={good} /></li>
+          <li key={topic}>
+            <ScoreCard score={score} good={good} />
+            <span>{topic}</span>
+          </li>
         ))}
       </ul>
-      <p className="dim">The average of all your answers. From {good} on, a topic is strong.</p>
+      <p className="dim">The average of all your answers, out of 5. From {good} on, a topic is strong.</p>
 
-      {weak.length > 0 && (working || material) && (
-        <section aria-live="polite">
+      {report.weak_topics.length > 0 && (working || material) && (
+        <section className="reading" aria-live="polite">
           <h2>What to read</h2>
           {!material && (
             <ul className="searches">
@@ -36,7 +40,7 @@ export function ReportView({ report, good, material, searches, working }: Props)
               <li key={index}>
                 <a href={page.url} target="_blank" rel="noreferrer">{page.title}</a>
                 <p>{page.why}</p>
-                <p className="dim">{page.topic}, {new URL(page.url).hostname}</p>
+                <p className="dim">For {page.topic}, from {new URL(page.url).hostname.replace(/^www\./, "")}</p>
               </li>
             ))}
           </ul>
